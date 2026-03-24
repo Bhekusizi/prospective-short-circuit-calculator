@@ -1,0 +1,1629 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Prospective Short-Circuit Current Calculator | Free AS/NZS 3000 EFLI Tool - SparkyCalc</title>
+<meta name="description" content="Free prospective short-circuit current calculator with cascading impedance from utility to final circuit. Earth fault loop impedance (EFLI) check per AS/NZS 3000, BS 7671 and IEC 60364. Includes HRC fuse, MCB, MCCB protection device verification and voltage drop.">
+<meta name="keywords" content="prospective short circuit current calculator, fault current calculator australia, earth fault loop impedance calculator, EFLI calculator, AS/NZS 3000, BS 7671, IEC 60364, cascading fault current, MCB Zs max, HRC fuse, MCCB, voltage drop, sparkycalc, protection disconnection time">
+<meta name="author" content="SparkyCalc">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://sparkycalc.com/prospective-short-circuit-current-calculator/">
+<!-- Open Graph -->
+<meta property="og:title" content="Prospective Short-Circuit Current Calculator - SparkyCalc">
+<meta property="og:description" content="Free cascading fault current calculator with EFLI protection check per AS/NZS 3000, BS 7671 and IEC 60364. MCB, HRC fuse, MCCB support with voltage drop.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://sparkycalc.com/prospective-short-circuit-current-calculator/">
+<meta property="og:site_name" content="SparkyCalc">
+<!-- Twitter Card -->
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Prospective Short-Circuit Current Calculator - SparkyCalc">
+<meta name="twitter:description" content="Free cascading fault current calculator with EFLI protection check per AS/NZS 3000, BS 7671 and IEC 60364.">
+<!-- Structured Data -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "Prospective Short-Circuit Current Calculator",
+  "description": "Cascading fault current calculator with earth fault loop impedance (EFLI) check per AS/NZS 3000, BS 7671 and IEC 60364. Supports MCB, HRC fuse and MCCB protection devices with voltage drop calculation.",
+  "url": "https://sparkycalc.com/prospective-short-circuit-current-calculator/",
+  "applicationCategory": "Engineering",
+  "operatingSystem": "Web Browser",
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "AUD"
+  },
+  "author": {
+    "@type": "Organization",
+    "name": "SparkyCalc",
+    "url": "https://sparkycalc.com"
+  }
+}
+</script>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700&family=Lora:ital,wght@0,400;0,500;1,400&family=DM+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    /* Sparky Dark v3 */
+    --bg1: #1e2738;
+    --bg2: #28334e;
+    --bg3: #323f60;
+    --bg4: #3c4b70;
+    --amber:       #e8a838;
+    --amber-light: #f0c060;
+    --amber-dim:   rgba(232,168,56,0.18);
+    --amber-glow:  rgba(232,168,56,0.10);
+    --text-primary:   #ffffff;
+    --text-secondary: #cdd5e8;
+    --text-muted:     #adb8cf;
+    --info:    #4a9eff;
+    --info-dim: rgba(74,158,255,0.12);
+    --success: #3ecf8e;
+    --success-dim: rgba(62,207,142,0.12);
+    --danger:  #f06060;
+    --danger-dim: rgba(240,96,96,0.12);
+    --warn:    #f0a030;
+    --warn-dim: rgba(240,160,48,0.12);
+    --border:       rgba(255,255,255,0.07);
+    --border-hover: rgba(255,255,255,0.12);
+    --radius:    14px;
+    --radius-sm:  8px;
+    --font-heading: 'Syne', sans-serif;
+    --font-body:    'Lora', serif;
+    --font-mono:    'DM Mono', monospace;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: var(--font-body);
+    font-weight: 500;
+    background: var(--bg1);
+    color: var(--text-secondary);
+    min-height: 100vh;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ---- Top bar ---- */
+  .topbar {
+    background: var(--bg2);
+    border-bottom: 1px solid var(--border);
+    padding: 14px 28px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    max-width: 1440px;
+    margin: 0 auto;
+  }
+  .topbar h1 {
+    font-family: var(--font-heading);
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    color: var(--text-primary);
+  }
+  .topbar-sub {
+    font-size: 12px;
+    color: var(--text-muted);
+    font-family: var(--font-mono);
+    font-weight: 400;
+    margin-left: auto;
+  }
+
+  /* ---- Layout ---- */
+  .app-layout {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    min-height: calc(100vh - 61px);
+    max-width: 1440px;
+    margin: 0 auto;
+  }
+
+  /* ---- Column headers ---- */
+  .col-header {
+    background: var(--bg3);
+    border-bottom: 1px solid var(--border);
+    padding: 10px 22px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+  .col-header-title {
+    font-family: var(--font-heading);
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text-primary);
+    letter-spacing: -0.01em;
+  }
+
+  /* ---- Sidebar (Input column) ---- */
+  .sidebar {
+    background: var(--bg2);
+    border-right: 1px solid var(--border);
+    overflow-y: auto;
+    max-height: calc(100vh - 61px);
+  }
+  .sidebar::-webkit-scrollbar { width: 6px; }
+  .sidebar::-webkit-scrollbar-track { background: transparent; }
+  .sidebar::-webkit-scrollbar-thumb { background: var(--bg4); border-radius: 3px; }
+
+  .sidebar-section {
+    border-bottom: 1px solid var(--border);
+    padding: 18px 22px;
+  }
+  .sidebar-section:last-child { border-bottom: none; }
+
+  .section-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 14px;
+    cursor: pointer;
+    user-select: none;
+  }
+  .section-num {
+    width: 24px; height: 24px;
+    border-radius: 50%;
+    background: var(--amber-dim);
+    border: 1px solid rgba(232,168,56,0.3);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: 600; color: var(--amber);
+    font-family: var(--font-mono);
+    flex-shrink: 0;
+  }
+  .section-title {
+    font-family: var(--font-heading);
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-primary);
+    letter-spacing: -0.01em;
+  }
+  .section-tag {
+    font-size: 10px;
+    font-family: var(--font-mono);
+    font-weight: 500;
+    color: var(--text-muted);
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    padding: 2px 8px;
+    border-radius: var(--radius-sm);
+    margin-left: auto;
+  }
+
+  /* ---- Form fields ---- */
+  .field {
+    margin-bottom: 12px;
+  }
+  .field:last-child { margin-bottom: 0; }
+  .field-label {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-family: var(--font-heading);
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-muted);
+    margin-bottom: 5px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  .field-unit {
+    font-family: var(--font-mono);
+    color: var(--text-muted);
+    font-size: 10px;
+    font-weight: 400;
+    text-transform: none;
+    letter-spacing: 0;
+    opacity: 0.7;
+  }
+  .field-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  input[type="number"], input[type="text"], input[type="date"], select {
+    width: 100%;
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--amber);
+    border-radius: var(--radius-sm);
+    padding: 9px 11px;
+    font-family: var(--font-mono);
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-primary);
+    outline: none;
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+  input[type="number"]:focus, input[type="text"]:focus, input[type="date"]:focus, select:focus {
+    border-color: var(--border-hover);
+    border-left-color: var(--amber);
+    box-shadow: 0 0 0 3px var(--amber-glow);
+  }
+  input[type="number"]::placeholder, input[type="text"]::placeholder { color: var(--text-muted); opacity: 0.6; }
+  select { cursor: pointer; appearance: none;
+    background-image: none;
+    padding-right: 30px;
+    position: relative;
+  }
+  /* CSS-only dropdown indicator */
+  .field select, #utilVoltage {
+    background-image: linear-gradient(45deg, transparent 50%, var(--text-muted) 50%),
+                      linear-gradient(135deg, var(--text-muted) 50%, transparent 50%);
+    background-position: calc(100% - 14px) center, calc(100% - 8px) center;
+    background-size: 6px 6px, 6px 6px;
+    background-repeat: no-repeat;
+  }
+  select option { background: var(--bg3); color: var(--text-primary); }
+
+  /* ---- Cable levels ---- */
+  .level-group {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px;
+    margin-bottom: 8px;
+  }
+  .level-group:last-child { margin-bottom: 0; }
+  .level-group-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .level-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+  .level-group-title {
+    font-family: var(--font-heading);
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-primary);
+  }
+  .remove-level {
+    margin-left: auto;
+    background: none; border: none;
+    color: var(--text-muted);
+    cursor: pointer;
+    font-size: 16px;
+    line-height: 1;
+    padding: 2px 4px;
+    transition: color 0.15s;
+  }
+  .remove-level:hover { color: var(--danger); }
+
+  /* Level-group inputs sit on bg3, so bump them to bg4 */
+  .level-group input[type="number"],
+  .level-group select {
+    background: var(--bg4);
+  }
+
+  /* ---- Add button ---- */
+  .add-level-btn {
+    width: 100%;
+    background: var(--amber-dim);
+    border: 1.5px solid var(--amber);
+    border-radius: var(--radius-sm);
+    padding: 10px;
+    color: var(--amber);
+    font-size: 13px;
+    font-family: var(--font-heading);
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.15s;
+    margin-top: 10px;
+    letter-spacing: 0.01em;
+  }
+  .add-level-btn:hover {
+    background: var(--amber);
+    color: #0d1117;
+    box-shadow: 0 0 16px var(--amber-glow);
+  }
+
+  /* ---- Calculate button (Primary) ---- */
+  .calc-btn {
+    width: 100%;
+    background: var(--amber);
+    border: none;
+    border-radius: var(--radius-sm);
+    padding: 12px;
+    color: #0d1117;
+    font-size: 14px;
+    font-weight: 700;
+    font-family: var(--font-heading);
+    cursor: pointer;
+    transition: background 0.15s, box-shadow 0.15s;
+    letter-spacing: -0.01em;
+  }
+  .calc-btn:hover {
+    background: var(--amber-light);
+    box-shadow: 0 0 20px var(--amber-glow);
+  }
+  .calc-btn:active { background: #d89828; }
+
+  /* ---- Main panel (Results column) ---- */
+  .results-col {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    max-height: calc(100vh - 61px);
+  }
+  .results-col .col-header {
+    flex-shrink: 0;
+  }
+  .main-panel {
+    overflow-y: auto;
+    flex: 1;
+    padding: 26px;
+  }
+  .main-panel::-webkit-scrollbar { width: 6px; }
+  .main-panel::-webkit-scrollbar-track { background: transparent; }
+  .main-panel::-webkit-scrollbar-thumb { background: var(--bg4); border-radius: 3px; }
+
+  /* ---- Results ---- */
+  .results-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 22px;
+    flex-wrap: wrap;
+  }
+  .results-header h2 {
+    font-family: var(--font-heading);
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--text-primary);
+    letter-spacing: -0.02em;
+  }
+
+  /* ---- Cascade diagram ---- */
+  .cascade {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+  .cascade-node {
+    position: relative;
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px 22px;
+    transition: border-color 0.2s;
+  }
+  .cascade-node:hover {
+    border-color: var(--border-hover);
+  }
+  .cascade-connector {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 32px;
+    position: relative;
+  }
+  .cascade-connector::before {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background: var(--border-hover);
+    transform: translateX(-50%);
+  }
+  .cascade-connector-arrow {
+    width: 22px; height: 22px;
+    background: var(--bg2);
+    border: 1px solid var(--border-hover);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    z-index: 1;
+    font-size: 12px;
+    color: var(--text-muted);
+    line-height: 1;
+  }
+
+  .node-top {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .node-badge {
+    padding: 3px 9px;
+    border-radius: var(--radius-sm);
+    font-size: 10px;
+    font-weight: 600;
+    font-family: var(--font-heading);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  .node-name {
+    font-family: var(--font-heading);
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text-primary);
+    letter-spacing: -0.01em;
+  }
+  .node-z-label {
+    margin-left: auto;
+    font-size: 11px;
+    color: var(--text-muted);
+    font-family: var(--font-mono);
+    font-weight: 400;
+  }
+
+  .node-metrics {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+    gap: 8px;
+  }
+  .metric {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--success);
+    border-radius: var(--radius-sm);
+    padding: 11px 13px;
+  }
+  .metric-label {
+    font-family: var(--font-heading);
+    font-size: 10px;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    margin-bottom: 4px;
+    font-weight: 600;
+  }
+  .metric-value {
+    font-family: var(--font-mono);
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--text-primary);
+  }
+  .metric-unit {
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-left: 2px;
+    font-weight: 400;
+  }
+  .metric-sub {
+    font-size: 10px;
+    color: var(--text-muted);
+    font-family: var(--font-mono);
+    font-weight: 400;
+    margin-top: 3px;
+  }
+
+  /* Severity colours */
+  .severity-low .metric-value { color: var(--success); }
+  .severity-med .metric-value { color: var(--warn); }
+  .severity-high .metric-value { color: var(--danger); }
+
+  /* ---- Summary table ---- */
+  .summary-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 22px;
+    font-size: 13px;
+    border-left: 3px solid var(--success);
+  }
+  .summary-table th {
+    text-align: left;
+    font-family: var(--font-heading);
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--text-muted);
+    font-weight: 600;
+    padding: 9px 12px;
+    border-bottom: 2px solid var(--border-hover);
+    background: var(--bg3);
+  }
+  .summary-table td {
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--border);
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text-secondary);
+  }
+  .summary-table tr:hover td {
+    background: var(--bg3);
+  }
+  .summary-table .td-name {
+    font-family: var(--font-heading);
+    font-weight: 600;
+    color: var(--text-primary);
+  }
+
+  /* ---- Placeholder ---- */
+  .placeholder {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 60vh;
+    text-align: center;
+  }
+  .placeholder h3 {
+    font-family: var(--font-heading);
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin-bottom: 8px;
+  }
+  .placeholder p {
+    font-size: 14px;
+    color: var(--text-muted);
+    max-width: 340px;
+    line-height: 1.6;
+  }
+
+  /* ---- Notes section ---- */
+  .notes-section {
+    margin-top: 24px;
+    padding: 18px;
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+  }
+  .notes-section h4 {
+    font-family: var(--font-heading);
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    margin-bottom: 10px;
+  }
+  .notes-section p {
+    font-size: 12px;
+    color: var(--text-muted);
+    line-height: 1.65;
+    margin-bottom: 4px;
+  }
+
+  /* ---- Input/Output colour legend ---- */
+  .colour-legend {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 8px 0;
+    margin-bottom: 4px;
+  }
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-family: var(--font-heading);
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--text-muted);
+    letter-spacing: 0.02em;
+  }
+  .legend-swatch {
+    width: 3px;
+    height: 14px;
+    border-radius: 2px;
+    flex-shrink: 0;
+  }
+  .legend-swatch--input { background: var(--amber); }
+  .legend-swatch--output { background: var(--success); }
+
+  /* ---- Print button (in results column header) ---- */
+  .print-btn {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--amber);
+    border: none;
+    border-radius: var(--radius-sm);
+    padding: 7px 18px;
+    color: #0d1117;
+    font-size: 12px;
+    font-family: var(--font-heading);
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.15s;
+    margin-left: auto;
+    letter-spacing: 0.01em;
+  }
+  .print-btn:hover:not(:disabled) {
+    background: var(--amber-light);
+    box-shadow: 0 0 14px var(--amber-glow);
+  }
+  .print-btn:disabled {
+    background: var(--bg4);
+    color: var(--text-muted);
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  /* Hidden print-only report */
+  .print-report { display: none; }
+
+  /* ---- Responsive ---- */
+  @media (max-width: 1024px) {
+    .app-layout {
+      grid-template-columns: 1fr;
+    }
+    .sidebar {
+      max-height: none;
+      border-right: none;
+      border-bottom: 1px solid var(--border);
+    }
+    .results-col { max-height: none; }
+    .main-panel { max-height: none; }
+  }
+</style>
+<style media="print">
+  /* ========================================================
+     PRINT STYLESHEET -- Teal Professional Report
+     A4 portrait, white bg, teal headers/dividers
+     ======================================================== */
+  @page {
+    size: A4 portrait;
+    margin: 18mm 16mm 16mm 16mm;
+  }
+
+  body {
+    background: #fff !important;
+    color: #1a1a1a !important;
+    font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif !important;
+    font-size: 9pt !important;
+    line-height: 1.45 !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  /* Hide everything except the print report */
+  .topbar, .app-layout, .sidebar, .main-panel, .results-col { display: none !important; }
+  .print-report { display: block !important; }
+
+  /* IMPORTANT: Avoid black boxes from missing font glyphs.
+     Never use Unicode subscript/superscript characters.
+     Use only standard ASCII in print output. */
+
+  /* Report header */
+  .pr-header {
+    border-bottom: 2.5px solid #2bb5a0;
+    padding-bottom: 10px;
+    margin-bottom: 16px;
+  }
+  .pr-title {
+    font-size: 18pt;
+    font-weight: 700;
+    color: #2bb5a0;
+    margin: 0 0 2px 0;
+    letter-spacing: -0.02em;
+  }
+  .pr-subtitle {
+    font-size: 9pt;
+    color: #666;
+    margin: 0;
+  }
+
+  /* Section headings -- light teal underline */
+  .pr-section-title {
+    font-size: 11pt;
+    font-weight: 700;
+    color: #2bb5a0;
+    border-bottom: 1.5px solid #a3ddd4;
+    padding-bottom: 3px;
+    margin: 18px 0 10px 0;
+    page-break-after: avoid;
+  }
+
+  /* Two-column param tables (40/60) */
+  .pr-params {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 10px;
+    font-size: 9pt;
+    page-break-inside: avoid;
+  }
+  .pr-params td {
+    padding: 4px 8px;
+    vertical-align: top;
+    border-bottom: 1px solid #a3ddd4;
+  }
+  .pr-params td:first-child {
+    width: 40%;
+    color: #555;
+    font-weight: 700;
+  }
+  .pr-params td:last-child {
+    width: 60%;
+    color: #1a1a1a;
+    font-weight: 400;
+    word-wrap: break-word;
+  }
+
+  /* Results summary table */
+  .pr-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 8px;
+    font-size: 8.5pt;
+    page-break-inside: avoid;
+  }
+  .pr-table th {
+    background: #2bb5a0 !important;
+    color: #fff !important;
+    font-weight: 600;
+    text-align: left;
+    padding: 5px 8px;
+    font-size: 8pt;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+  }
+  .pr-table td {
+    padding: 5px 8px;
+    border-bottom: 1px solid #a3ddd4;
+    vertical-align: top;
+    font-weight: 400;
+  }
+  .pr-table td:first-child {
+    font-weight: 700;
+    color: #1a1a1a;
+  }
+  .pr-table .pr-val {
+    font-weight: 400;
+  }
+  .pr-pass { color: #1a8a2e !important; font-weight: 600; }
+  .pr-warn { color: #b87a00 !important; font-weight: 600; }
+  .pr-fail { color: #cc2222 !important; font-weight: 600; }
+
+  /* Cascade node cards */
+  .pr-node {
+    border: 1px solid #d0d0d0;
+    border-left: 4px solid #2bb5a0;
+    border-radius: 3px;
+    padding: 8px 10px;
+    margin-bottom: 6px;
+    page-break-inside: avoid;
+  }
+  .pr-node-title {
+    font-size: 10pt;
+    font-weight: 700;
+    color: #1a1a1a;
+    margin-bottom: 2px;
+  }
+  .pr-node-detail {
+    font-size: 8pt;
+    color: #777;
+    margin-bottom: 5px;
+  }
+  .pr-node-metrics {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .pr-node-metric {
+    min-width: 100px;
+  }
+  .pr-node-metric-label {
+    font-size: 7pt;
+    color: #888;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  .pr-node-metric-value {
+    font-size: 10pt;
+    font-weight: 700;
+  }
+  .pr-node-metric-sub {
+    font-size: 7pt;
+    color: #999;
+  }
+
+  .pr-connector {
+    text-align: center;
+    color: #bbb;
+    font-size: 14pt;
+    line-height: 18px;
+    margin: 2px 0;
+  }
+
+  /* Notes */
+  .pr-notes {
+    margin-top: 14px;
+    padding: 10px 12px;
+    background: #f5fafa !important;
+    border: 1px solid #d6eded;
+    border-radius: 3px;
+    page-break-inside: avoid;
+  }
+  .pr-notes h4 {
+    font-size: 8pt;
+    font-weight: 700;
+    color: #2bb5a0;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    margin-bottom: 4px;
+  }
+  .pr-notes p {
+    font-size: 8pt;
+    color: #555;
+    line-height: 1.5;
+    margin-bottom: 2px;
+  }
+
+  /* Disclaimer */
+  .pr-disclaimer {
+    margin-top: 16px;
+    padding-top: 8px;
+    border-top: 1px solid #ddd;
+    font-size: 7pt;
+    color: #999;
+    line-height: 1.5;
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <h1>Prospective Short-Circuit Current Calculator</h1>
+  <span class="topbar-sub">Cascading Impedance Method</span>
+</div>
+
+<div class="app-layout">
+  <!-- Sidebar Inputs -->
+  <div class="sidebar" id="sidebar">
+
+    <!-- Column header -->
+    <div class="col-header">
+      <div class="col-header-title">Input Parameters</div>
+      <div class="legend-item" style="margin-left:auto;"><div class="legend-swatch legend-swatch--input"></div>User input</div>
+    </div>
+
+    <!-- 0. Project Information -->
+    <div class="sidebar-section">
+      <div class="section-header">
+        <div class="section-num" style="font-size:9px;">Pi</div>
+        <div class="section-title">Project Information</div>
+        <div class="section-tag">Optional</div>
+      </div>
+      <div class="field">
+        <div class="field-label">Project Name</div>
+        <input type="text" id="projName" value="" placeholder="e.g. 42 Smith St Electrical Upgrade">
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <div class="field-label">Client / Owner</div>
+          <input type="text" id="projClient" value="" placeholder="e.g. J. Smith">
+        </div>
+        <div class="field">
+          <div class="field-label">Site Address</div>
+          <input type="text" id="projAddress" value="" placeholder="e.g. 42 Smith St, Adelaide">
+        </div>
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <div class="field-label">Prepared By</div>
+          <input type="text" id="projAuthor" value="" placeholder="e.g. Your name / company">
+        </div>
+        <div class="field">
+          <div class="field-label">Reference / Job No.</div>
+          <input type="text" id="projRef" value="" placeholder="e.g. JOB-2026-001">
+        </div>
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <div class="field-label">Approved By</div>
+          <input type="text" id="projApproved" value="" placeholder="e.g. Senior engineer name">
+        </div>
+        <div class="field">
+          <div class="field-label">Date</div>
+          <input type="date" id="projDate" value="">
+        </div>
+      </div>
+    </div>
+
+    <!-- 1. Supply Source -->
+    <div class="sidebar-section">
+      <div class="section-header">
+        <div class="section-num">1</div>
+        <div class="section-title">Supply Source</div>
+        <div class="section-tag">Source</div>
+      </div>
+      <div class="field">
+        <div class="field-label">LV Secondary Voltage <span class="field-unit">(V, line-line)</span></div>
+        <select id="utilVoltage">
+          <option value="415">415 V (AU/NZ 3-phase)</option>
+          <option value="400">400 V (EU 3-phase)</option>
+          <option value="480">480 V (US 3-phase)</option>
+          <option value="240">240 V (AU/NZ 1-phase)</option>
+          <option value="230">230 V (EU 1-phase)</option>
+        </select>
+      </div>
+      <div class="field">
+        <div class="field-label">Source Input Method</div>
+        <select id="sourceMode" onchange="toggleSourceMode()">
+          <option value="kA" selected>Prospective fault current at point of supply (kA)</option>
+          <option value="MVA">HV fault level (MVA) + separate transformer</option>
+        </select>
+      </div>
+
+      <!-- Mode A: kA at point of supply (AU common method) -->
+      <div id="sourceMode_kA">
+        <div class="field">
+          <div class="field-label">Prospective Isc <span class="field-unit">(kA at LV point of supply)</span></div>
+          <select id="pscKA" onchange="document.getElementById('pscCustom').style.display=this.value==='custom'?'block':'none'">
+            <option value="3">3 kA (weak rural / SWER)</option>
+            <option value="6">6 kA (rural / long LV run)</option>
+            <option value="10" selected>10 kA (suburban residential -- Ausgrid, SAPN)</option>
+            <option value="16">16 kA (urban residential)</option>
+            <option value="25">25 kA (commercial / industrial)</option>
+            <option value="35">35 kA (strong commercial)</option>
+            <option value="50">50 kA (heavy industrial)</option>
+            <option value="custom">Custom value...</option>
+          </select>
+        </div>
+        <div class="field" id="pscCustom" style="display:none;">
+          <div class="field-label">Custom Isc <span class="field-unit">(kA)</span></div>
+          <input type="number" id="pscCustomVal" value="10" min="0.1" max="200" step="0.1" placeholder="e.g. 12.5">
+        </div>
+        <input type="hidden" id="pscXR" value="8">
+        <div class="field" style="margin-top:4px;">
+          <div class="field-label" style="font-size:10px;color:var(--text-muted);text-transform:none;letter-spacing:0;font-weight:500;">This is the fault current at the customer's point of supply as advised by your DNSP (e.g. Ausgrid, SA Power Networks, Energex). It includes the distribution transformer impedance, so the Tx section below is skipped.</div>
+        </div>
+      </div>
+
+      <!-- Mode B: MVA at HV primary -->
+      <div id="sourceMode_MVA" style="display:none;">
+        <div class="field-row">
+          <div class="field">
+            <div class="field-label">HV Fault Level <span class="field-unit">(MVA)</span></div>
+            <input type="number" id="utilFaultMVA" value="200" min="1" step="10" placeholder="e.g. 200">
+          </div>
+          <div class="field">
+            <div class="field-label">Utility X/R <span class="field-unit">(ratio)</span></div>
+            <input type="number" id="utilXR" value="15" min="1" max="50" step="1" placeholder="e.g. 15">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2. Transformer (only used in MVA mode) -->
+    <div class="sidebar-section" id="txSection">
+      <div class="section-header">
+        <div class="section-num">2</div>
+        <div class="section-title">Transformer</div>
+        <div class="section-tag" id="txTag">Tx</div>
+      </div>
+      <div id="txFields">
+        <div class="field-row">
+          <div class="field">
+            <div class="field-label">Rating <span class="field-unit">(kVA)</span></div>
+            <input type="number" id="txKVA" value="1000" min="1" step="50" placeholder="e.g. 1000">
+          </div>
+          <div class="field">
+            <div class="field-label">Impedance <span class="field-unit">(%Z)</span></div>
+            <input type="number" id="txZ" value="5" min="0.1" step="0.1" placeholder="e.g. 5">
+          </div>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <div class="field-label">Tx X/R Ratio</div>
+            <input type="number" id="txXR" value="8" min="0.5" step="0.5" placeholder="e.g. 8 (typical 5-15)">
+          </div>
+          <div class="field">
+            <div class="field-label">Tap Setting <span class="field-unit">(%)</span></div>
+            <input type="number" id="txTap" value="0" min="-10" max="10" step="2.5" placeholder="0 (range -10 to +10)">
+          </div>
+        </div>
+      </div>
+      <div id="txSkipped" style="display:none;padding:8px 0;">
+        <div class="field-label" style="font-size:10px;color:var(--text-muted);text-transform:none;letter-spacing:0;font-weight:500;">Transformer impedance is already included in the prospective fault current specified above. These fields are not used in kA mode.</div>
+      </div>
+    </div>
+
+    <!-- 2b. Calculation Options -->
+    <div class="sidebar-section">
+      <div class="section-header">
+        <div class="section-num" style="font-size:9px;">Op</div>
+        <div class="section-title">Calculation Options</div>
+      </div>
+      <div class="field">
+        <div class="field-label">Protection Standard</div>
+        <select id="protStandard">
+          <option value="asnzs3000" selected>AS/NZS 3000:2018 (AU/NZ Wiring Rules)</option>
+          <option value="bs7671">BS 7671:2018 (IET 18th Edition, UK)</option>
+          <option value="iec60364">IEC 60364 (International)</option>
+        </select>
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <div class="field-label">Voltage Factor (c)</div>
+          <select id="cFactor">
+            <option value="1.0">c = 1.00 (minimum Isc)</option>
+            <option value="1.05" selected>c = 1.05 (maximum Isc, IEC 60909 LV)</option>
+          </select>
+        </div>
+        <div class="field">
+          <div class="field-label">Cable Temp <span class="field-unit">(&deg;C)</span></div>
+          <select id="cableTemp">
+            <option value="20">20 &deg;C (max Isc)</option>
+            <option value="75" selected>75 &deg;C (min Isc / normal)</option>
+          </select>
+        </div>
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <div class="field-label">Cable Type</div>
+          <select id="cableType">
+            <option value="single" selected>Single-core</option>
+            <option value="multi">Multi-core</option>
+          </select>
+        </div>
+        <div class="field">
+          <div class="field-label">Motor Contrib. <span class="field-unit">(kA)</span></div>
+          <input type="number" id="motorContrib" value="0" min="0" step="0.5" placeholder="0">
+        </div>
+      </div>
+    </div>
+
+    <!-- 3. Cable Levels -->
+    <div class="sidebar-section">
+      <div class="section-header">
+        <div class="section-num">3</div>
+        <div class="section-title">Distribution Levels</div>
+        <div class="section-tag" id="levelCount">3 levels</div>
+      </div>
+      <div id="levelsContainer"></div>
+      <button class="add-level-btn" onclick="addLevel()">+ Add Distribution Level</button>
+    </div>
+
+    <!-- Calculate -->
+    <div class="sidebar-section">
+      <button class="calc-btn" onclick="calculate()">Calculate Fault Currents</button>
+      <div id="validationMsg" style="margin-top:8px;font-size:11px;color:var(--danger);font-family:var(--font-heading);font-weight:600;display:none;"></div>
+    </div>
+  </div>
+
+  <!-- Results column -->
+  <div class="results-col">
+    <div class="col-header">
+      <div class="col-header-title">Calculated Results</div>
+      <div class="legend-item"><div class="legend-swatch legend-swatch--output"></div>Calculated output</div>
+      <button class="print-btn" id="printBtn" onclick="printReport()" title="Print to PDF" disabled>
+        Print to PDF
+      </button>
+    </div>
+    <div class="main-panel" id="mainPanel">
+      <div class="placeholder" id="placeholder">
+        <h3>Configure and Calculate</h3>
+        <p>Set up your supply parameters in the left column, then run the calculation to see cascading fault currents at each point.</p>
+      </div>
+      <div id="resultsArea" style="display:none;"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Hidden print report (visible only when printing) -->
+<div class="print-report" id="printReport"></div>
+
+<script>
+// ============================================================
+// DATA: Cable impedance tables (mOhm/m per phase)
+// R at 20C and 75C, X for single-core and multi-core
+// Aligned with AS/NZS 3008 Table 30 / IEC 60228
+// ============================================================
+const cableData = {
+  'cu': {
+    1.5:[12.1,14.9,0.108,0.093],2.5:[7.41,8.87,0.104,0.0875],4:[4.61,5.61,0.100,0.0825],
+    6:[3.08,3.69,0.094,0.080],10:[1.83,2.19,0.090,0.078],16:[1.15,1.38,0.086,0.076],
+    25:[0.727,0.870,0.083,0.0745],35:[0.524,0.627,0.081,0.074],50:[0.387,0.473,0.079,0.073],
+    70:[0.268,0.328,0.077,0.072],95:[0.193,0.243,0.076,0.0715],120:[0.153,0.195,0.075,0.071],
+    150:[0.124,0.157,0.074,0.0705],185:[0.0991,0.127,0.074,0.070],240:[0.0754,0.0983,0.073,0.0695],
+    300:[0.0601,0.0801,0.072,0.069],400:[0.0470,0.0633,0.071,0.068],500:[0.0366,0.0517,0.070,0.067],
+    630:[0.0283,0.0420,0.069,0.066],
+  },
+  'al': {
+    16:[1.91,2.27,0.086,0.076],25:[1.20,1.44,0.083,0.0745],35:[0.868,1.04,0.081,0.074],
+    50:[0.641,0.784,0.079,0.073],70:[0.443,0.554,0.077,0.072],95:[0.320,0.403,0.076,0.0715],
+    120:[0.253,0.323,0.075,0.071],150:[0.206,0.261,0.074,0.0705],185:[0.164,0.211,0.074,0.070],
+    240:[0.125,0.163,0.073,0.0695],300:[0.100,0.132,0.072,0.069],400:[0.0778,0.105,0.071,0.068],
+    500:[0.0605,0.0857,0.070,0.067],630:[0.0469,0.0697,0.069,0.066],
+  }
+};
+const earthCSA = [1.5,2.5,4,6,10,16,25,35,50,70,95,120,150,185,240];
+// Protection standards data
+const protStandards = {
+  'asnzs3000': {name:'AS/NZS 3000:2018',mcbIa:{B:4,C:7.5,D:12.5},Cmin:1.0,factor:0.8,discSocket:0.4,discFixed:5,note:'Table 8.1, Zs max = 0.8 x Uo / Ia'},
+  'bs7671': {name:'BS 7671:2018',mcbIa:{B:5,C:10,D:20},Cmin:0.95,factor:0.8,discSocket:0.4,discFixed:5,note:'Table 41.3, Zs max = 0.8 x Cmin x Uo / Ia'},
+  'iec60364': {name:'IEC 60364',mcbIa:{B:5,C:10,D:20},Cmin:0.95,factor:0.8,discSocket:0.4,discFixed:5,note:'IEC 60898, Zs max = 0.8 x Cmin x Uo / Ia'}
+};
+
+// HRC Fuse Ia lookup tables (current in Amps to trip within time)
+// BS 88-2 / IEC 60269-2 / AS 60269 (industrial gG) - from BS 7671 Table 41.2 / AS/NZS 3000 Table 8.1
+const fuseIa_BS88_2 = {
+  //rating: [Ia@0.4s, Ia@5s]
+  6:[28,17], 10:[46,28], 16:[85,55], 20:[110,72], 25:[140,92],
+  32:[180,120], 40:[240,155], 50:[310,200], 63:[400,260],
+  80:[null,360], 100:[null,480], 125:[null,610], 160:[null,800],
+  200:[null,1100], 250:[null,1400], 315:[null,1780], 400:[null,2250],
+};
+// BS 88-3 / BS 1361 (domestic) - from BS 7671 Table 41.4
+const fuseIa_BS88_3 = {
+  5:[20,13], 15:[48,33], 20:[65,45], 30:[115,70], 45:[175,105],
+  60:[240,155], 80:[null,210], 100:[null,290],
+};
+const fuseRatings_BS88_2 = [6,10,16,20,25,32,40,50,63,80,100,125,160,200,250,315,400];
+const fuseRatings_BS88_3 = [5,15,20,30,45,60,80,100];
+const mcbRatings = [6,10,16,20,25,32,40,50,63,80,100,125];
+// MCCB generic trip multipliers
+const mccbMultipliers = {5:5, 8:8, 10:10, 12:12, 15:15};
+const mccbRatings = [16,20,25,32,40,50,63,80,100,125,160,200,250,315,400,500,630,800];
+const levelColors = ['#4a9eff','#3ecf8e','#e8a838','#f06060','#a78bfa','#f472b6','#38bdf8','#84cc16'];
+
+const defaultLevels = [
+  {name:'Main Switchboard',material:'cu',csa:300,length:10,parallel:1,earthCsa:120,earthMat:'cu',busbarZ:0,deviceType:'none',deviceRating:0,mcbCurve:'C',fuseType:'bs88_2',mccbMult:10,rcdMA:30,circuitType:'submain',loadA:0},
+  {name:'Sub-Board',material:'cu',csa:70,length:25,parallel:1,earthCsa:25,earthMat:'cu',busbarZ:0,deviceType:'none',deviceRating:0,mcbCurve:'C',fuseType:'bs88_2',mccbMult:10,rcdMA:30,circuitType:'submain',loadA:0},
+  {name:'Final Circuit',material:'cu',csa:4,length:30,parallel:1,earthCsa:2.5,earthMat:'cu',busbarZ:0,deviceType:'mcb',deviceRating:20,mcbCurve:'C',fuseType:'bs88_2',mccbMult:10,rcdMA:30,circuitType:'socket',loadA:16},
+];
+let levels = [];
+function init(){defaultLevels.forEach(l=>addLevel(l));toggleSourceMode()}
+function addLevel(p){
+  const i=levels.length;
+  levels.push(p||{name:`Distribution Level ${i+1}`,material:'cu',csa:16,length:20,parallel:1,earthCsa:6,earthMat:'cu',busbarZ:0,deviceType:'mcb',deviceRating:20,mcbCurve:'C',fuseType:'bs88_2',mccbMult:10,rcdMA:30,circuitType:'socket',loadA:16});
+  renderLevels();
+}
+function removeLevel(i){if(levels.length>1){levels.splice(i,1);renderLevels()}}
+
+function renderLevels(){
+  const c=document.getElementById('levelsContainer');
+  document.getElementById('levelCount').textContent=levels.length+' level'+(levels.length!==1?'s':'');
+  c.innerHTML=levels.map((l,i)=>`
+    <div class="level-group">
+      <div class="level-group-header">
+        <div class="level-dot" style="background:${levelColors[i%levelColors.length]}"></div>
+        <input type="text" value="${l.name}" onchange="levels[${i}].name=this.value" placeholder="e.g. Sub-Board 1"
+          style="background:none;border:none;border-left:3px solid var(--amber);color:var(--text-primary);font-size:12px;font-weight:600;font-family:var(--font-heading);outline:none;width:150px;padding-left:8px;"/>
+        ${levels.length>1?`<button class="remove-level" onclick="removeLevel(${i})" title="Remove">&times;</button>`:''}
+      </div>
+      <div class="field-row">
+        <div class="field"><div class="field-label">Active <span class="field-unit">(material)</span></div>
+          <select onchange="levels[${i}].material=this.value;renderLevels()">
+            <option value="cu" ${l.material==='cu'?'selected':''}>Copper</option>
+            <option value="al" ${l.material==='al'?'selected':''}>Aluminium</option></select></div>
+        <div class="field"><div class="field-label">Active CSA <span class="field-unit">(mm&sup2;)</span></div>
+          <select onchange="levels[${i}].csa=Number(this.value)">
+            ${Object.keys(cableData[l.material]).map(Number).map(s=>`<option value="${s}" ${l.csa==s?'selected':''}>${s} mm\u00b2</option>`).join('')}
+          </select></div>
+      </div>
+      <div class="field-row">
+        <div class="field"><div class="field-label">Length <span class="field-unit">(m)</span></div>
+          <input type="number" value="${l.length}" min="0.1" step="1" placeholder="e.g. 25" onchange="levels[${i}].length=Number(this.value)"></div>
+        <div class="field"><div class="field-label">Parallel <span class="field-unit">(runs)</span></div>
+          <select onchange="levels[${i}].parallel=Number(this.value)">
+            ${[1,2,3,4,5,6].map(n=>`<option value="${n}" ${l.parallel==n?'selected':''}>${n}</option>`).join('')}</select></div>
+      </div>
+      <div class="field-row">
+        <div class="field"><div class="field-label">Earth CPC <span class="field-unit">(mm&sup2;)</span></div>
+          <select onchange="levels[${i}].earthCsa=Number(this.value)">
+            ${earthCSA.map(s=>`<option value="${s}" ${l.earthCsa==s?'selected':''}>${s} mm\u00b2</option>`).join('')}</select></div>
+        <div class="field"><div class="field-label">Earth <span class="field-unit">(material)</span></div>
+          <select onchange="levels[${i}].earthMat=this.value">
+            <option value="cu" ${l.earthMat==='cu'?'selected':''}>Copper</option>
+            <option value="al" ${l.earthMat==='al'?'selected':''}>Aluminium</option></select></div>
+      </div>
+      <div class="field-row">
+        <div class="field"><div class="field-label">Protection Device</div>
+          <select onchange="levels[${i}].deviceType=this.value;renderLevels()">
+            <option value="none" ${l.deviceType==='none'?'selected':''}>None / skip</option>
+            <option value="mcb" ${l.deviceType==='mcb'?'selected':''}>MCB</option>
+            <option value="fuse" ${l.deviceType==='fuse'?'selected':''}>HRC Fuse</option>
+            <option value="mccb" ${l.deviceType==='mccb'?'selected':''}>MCCB</option>
+          </select></div>
+        <div class="field"><div class="field-label">Rating <span class="field-unit">(A)</span></div>
+          <select onchange="levels[${i}].deviceRating=Number(this.value)">
+            ${l.deviceType==='fuse'
+              ?(l.fuseType==='bs88_3'?fuseRatings_BS88_3:fuseRatings_BS88_2)
+                .map(r=>`<option value="${r}" ${l.deviceRating==r?'selected':''}>${r} A</option>`).join('')
+              :l.deviceType==='mccb'
+                ?mccbRatings.map(r=>`<option value="${r}" ${l.deviceRating==r?'selected':''}>${r} A</option>`).join('')
+                :mcbRatings.map(r=>`<option value="${r}" ${l.deviceRating==r?'selected':''}>${r} A</option>`).join('')
+            }</select></div>
+      </div>
+      ${l.deviceType==='mcb'?`<div class="field-row">
+        <div class="field"><div class="field-label">MCB Curve</div>
+          <select onchange="levels[${i}].mcbCurve=this.value">
+            ${['B','C','D'].map(c=>`<option value="${c}" ${l.mcbCurve===c?'selected':''}>${c}</option>`).join('')}</select></div>
+        <div class="field"><div class="field-label">RCD Backup <span class="field-unit">(mA, 0=none)</span></div>
+          <select onchange="levels[${i}].rcdMA=Number(this.value)">
+            <option value="0" ${l.rcdMA==0?'selected':''}>None</option>
+            <option value="30" ${l.rcdMA==30?'selected':''}>30 mA</option>
+            <option value="100" ${l.rcdMA==100?'selected':''}>100 mA</option>
+            <option value="300" ${l.rcdMA==300?'selected':''}>300 mA</option></select></div>
+      </div>`:''}
+      ${l.deviceType==='fuse'?`<div class="field-row">
+        <div class="field"><div class="field-label">Fuse Type</div>
+          <select onchange="levels[${i}].fuseType=this.value;renderLevels()">
+            <option value="bs88_2" ${l.fuseType==='bs88_2'?'selected':''}>BS 88-2 / AS 60269 (industrial gG)</option>
+            <option value="bs88_3" ${l.fuseType==='bs88_3'?'selected':''}>BS 88-3 / BS 1361 (domestic)</option></select></div>
+        <div class="field"><div class="field-label">RCD Backup <span class="field-unit">(mA, 0=none)</span></div>
+          <select onchange="levels[${i}].rcdMA=Number(this.value)">
+            <option value="0" ${l.rcdMA==0?'selected':''}>None</option>
+            <option value="30" ${l.rcdMA==30?'selected':''}>30 mA</option>
+            <option value="100" ${l.rcdMA==100?'selected':''}>100 mA</option>
+            <option value="300" ${l.rcdMA==300?'selected':''}>300 mA</option></select></div>
+      </div>`:''}
+      ${l.deviceType==='mccb'?`<div class="field-row">
+        <div class="field"><div class="field-label">Mag. Trip <span class="field-unit">(x In)</span></div>
+          <select onchange="levels[${i}].mccbMult=Number(this.value)">
+            ${[5,8,10,12,15].map(m=>`<option value="${m}" ${l.mccbMult==m?'selected':''}>${m}x In</option>`).join('')}</select></div>
+        <div class="field"><div class="field-label">RCD Backup <span class="field-unit">(mA, 0=none)</span></div>
+          <select onchange="levels[${i}].rcdMA=Number(this.value)">
+            <option value="0" ${l.rcdMA==0?'selected':''}>None</option>
+            <option value="30" ${l.rcdMA==30?'selected':''}>30 mA</option>
+            <option value="100" ${l.rcdMA==100?'selected':''}>100 mA</option>
+            <option value="300" ${l.rcdMA==300?'selected':''}>300 mA</option></select></div>
+      </div>`:''}
+      <div class="field-row">
+        <div class="field"><div class="field-label">Circuit Type</div>
+          <select onchange="levels[${i}].circuitType=this.value">
+            <option value="socket" ${l.circuitType==='socket'?'selected':''}>Socket outlet (0.4s)</option>
+            <option value="fixed" ${l.circuitType==='fixed'?'selected':''}>Fixed equip (5s)</option>
+            <option value="submain" ${l.circuitType==='submain'?'selected':''}>Submain (5s)</option></select></div>
+        <div class="field"><div class="field-label">Load Current <span class="field-unit">(A)</span></div>
+          <input type="number" value="${l.loadA}" min="0" step="1" placeholder="0" onchange="levels[${i}].loadA=Number(this.value)"></div>
+      </div>
+      <div class="field"><div class="field-label">Additional Z <span class="field-unit">(m&Omega; busbar/joints)</span></div>
+        <input type="number" value="${l.busbarZ}" min="0" step="0.5" placeholder="0" onchange="levels[${i}].busbarZ=Number(this.value)"></div>
+    </div>`).join('');
+}
+
+// ============================================================
+// SOURCE MODE TOGGLE
+// ============================================================
+function toggleSourceMode(){
+  const mode=document.getElementById('sourceMode').value;
+  document.getElementById('sourceMode_kA').style.display=mode==='kA'?'block':'none';
+  document.getElementById('sourceMode_MVA').style.display=mode==='MVA'?'block':'none';
+  document.getElementById('txFields').style.display=mode==='MVA'?'block':'none';
+  document.getElementById('txSkipped').style.display=mode==='kA'?'block':'none';
+  document.getElementById('txTag').textContent=mode==='kA'?'Skipped':'Tx';
+}
+
+// ============================================================
+// HELPERS
+// ============================================================
+function getCableR(m,c,t){const d=cableData[m][c];return d?(t===20?d[0]:d[1]):0}
+function getCableX(m,c,t){const d=cableData[m][c];return d?(t==='multi'?d[3]:d[2]):0}
+function safeKp(xr){return xr<0.01?1.0:1.02+0.98*Math.exp(-3/xr)}
+function checkProt(lv,Zs,Uo,stdKey){
+  if(lv.deviceType==='none'||!lv.deviceRating||lv.deviceRating<=0)return null;
+  const std=protStandards[stdKey]||protStandards['asnzs3000'];
+  const discTime=lv.circuitType==='socket'?std.discSocket:std.discFixed;
+  let Ia=0,deviceDesc='',ZsMax=0;
+
+  if(lv.deviceType==='mcb'){
+    const mult=std.mcbIa[lv.mcbCurve]||7.5;
+    Ia=lv.deviceRating*mult;
+    deviceDesc=`${lv.deviceRating}A MCB Type ${lv.mcbCurve}`;
+  } else if(lv.deviceType==='fuse'){
+    const table=lv.fuseType==='bs88_3'?fuseIa_BS88_3:fuseIa_BS88_2;
+    const entry=table[lv.deviceRating];
+    if(!entry)return null;
+    const idx=discTime<=0.4?0:1;
+    Ia=entry[idx];
+    if(!Ia)return{Ia:null,ZsMax:null,discTime,pass:false,Zs,deviceDesc:`${lv.deviceRating}A ${lv.fuseType==='bs88_3'?'BS 88-3':'BS 88-2'} fuse`,stdName:std.name,stdNote:std.note,rcdBackup:null,noFuseData:true};
+    deviceDesc=`${lv.deviceRating}A ${lv.fuseType==='bs88_3'?'BS 88-3':'BS 88-2'} fuse`;
+  } else if(lv.deviceType==='mccb'){
+    Ia=lv.deviceRating*(lv.mccbMult||10);
+    deviceDesc=`${lv.deviceRating}A MCCB (${lv.mccbMult||10}x In)`;
+  }
+
+  ZsMax=std.factor*std.Cmin*Uo/Ia*1000; // mOhm
+  const pass=Zs<=ZsMax;
+
+  // RCD backup check
+  let rcdBackup=null;
+  if(lv.rcdMA && lv.rcdMA>0){
+    const rcdIa=lv.rcdMA/1000; // trip current in A
+    const rcdZsMax=Uo/rcdIa*1000; // mOhm (no 0.8 factor needed -- RCD trips at rated current)
+    rcdBackup={rcdMA:lv.rcdMA,rcdIa,rcdZsMax,rcdPass:Zs<=rcdZsMax};
+  }
+
+  return{Ia,ZsMax,discTime,pass,Zs,deviceDesc,stdName:std.name,stdNote:std.note,rcdBackup,noFuseData:false};
+}
+function calcVdrop(loadA,length,par,Rpm,Xpm,sp){
+  if(!loadA||loadA<=0)return 0;
+  const pf=0.85,sinP=Math.sqrt(1-pf*pf);
+  const z=Rpm*pf+Xpm*sinP;
+  return loadA*z*length/par/1000*(sp?2:Math.sqrt(3));
+}
+function validate(){
+  const e=[];
+  const v=id=>{const el=document.getElementById(id);return el?Number(el.value):0};
+  const mode=document.getElementById('sourceMode').value;
+  if(mode==='kA'){
+    const sel=document.getElementById('pscKA').value;
+    const kA=sel==='custom'?v('pscCustomVal'):Number(sel);
+    if(!kA||kA<=0)e.push('Prospective Isc must be > 0');
+  } else {
+    if(v('utilFaultMVA')<=0)e.push('Utility MVA must be > 0');
+    if(v('utilXR')<=0)e.push('Utility X/R must be > 0');
+    if(v('txKVA')<=0)e.push('Tx kVA must be > 0');
+    if(v('txZ')<=0)e.push('Tx %Z must be > 0');
+    if(v('txXR')<=0)e.push('Tx X/R must be > 0');
+  }
+  levels.forEach(l=>{if(!l.length||l.length<=0)e.push(`"${l.name}": length must be > 0`)});
+  const m=document.getElementById('validationMsg');
+  if(e.length){m.textContent=e[0];m.style.display='block';return false}
+  m.style.display='none';return true;
+}
+
+// ============================================================
+// CALCULATION ENGINE
+// ============================================================
+function calculate(){
+  if(!validate())return;
+  const gv=id=>{const el=document.getElementById(id);return el?Number(el.value):0};
+  const Vll=gv('utilVoltage');
+  const cF=gv('cFactor'),cTemp=gv('cableTemp'),cType=document.getElementById('cableType').value;
+  const motorKA=gv('motorContrib')||0;
+  const protStd=document.getElementById('protStandard').value;
+  const sourceMode=document.getElementById('sourceMode').value;
+  const sp=Vll<=250;
+  const Uo=sp?Vll:Vll/Math.sqrt(3);
+
+  let cR=0,cX=0,srcDetail='',txDetail='',Vph=0,txTap=0;
+  const res=[];
+
+  if(sourceMode==='kA'){
+    // Mode A: Prospective fault current at point of supply (includes Tx)
+    const pscSel=document.getElementById('pscKA').value;
+    const pscKA=pscSel==='custom'?gv('pscCustomVal'):Number(pscSel);
+    const pscXR=8; // fixed internal default -- minimal impact on downstream calcs
+    // Combined source+Tx impedance at LV
+    const Ztotal=Vll/(Math.sqrt(3)*pscKA*1000)*1000; // mOhm (3-phase)
+    // For single-phase: Z = V / Isc
+    const ZtotalSP=sp?(Vll/(pscKA*1000)*1000):Ztotal;
+    const Zmag=sp?ZtotalSP:Ztotal;
+    cR=Zmag/Math.sqrt(1+pscXR*pscXR);
+    cX=cR*pscXR;
+    Vph=sp?Vll*cF:(Vll/Math.sqrt(3))*cF;
+    srcDetail=`${pscKA} kA at point of supply`;
+    txDetail='Included in source';
+
+    // Single node: Point of Supply (source + Tx combined)
+    res.push({name:'Point of Supply',type:'source',color:'#7d8590',cumR:cR,cumX:cX,cumZ:Zmag,
+      Isc:Vph/(Zmag/1000),xr:pscXR,detail:srcDetail,
+      peak:null,Zs:null,Ief:null,prot:null,vd:0,cvd:0,vdp:0});
+
+  } else {
+    // Mode B: MVA at HV + separate transformer
+    const utilMVA=gv('utilFaultMVA'),utilXR=gv('utilXR');
+    const txKVA=gv('txKVA'),txZpct=gv('txZ'),txXR=gv('txXR');
+    txTap=gv('txTap');
+    const Vbase=Vll*(1+txTap/100);
+    Vph=sp?Vbase*cF:(Vbase/Math.sqrt(3))*cF;
+
+    // Source Z referred to tapped secondary
+    const Zs_mag=(Vbase*Vbase)/(utilMVA*1e6)*1000;
+    const uR=Zs_mag/Math.sqrt(1+utilXR*utilXR),uX=uR*utilXR;
+    // Tx Z
+    const txZb=(Vbase*Vbase)/(txKVA*1000)*1000;
+    const txZm=txZpct/100*txZb;
+    const tR=txZm/Math.sqrt(1+txXR*txXR),tX=tR*txXR;
+    cR=uR+tR; cX=uX+tX;
+    srcDetail=`${utilMVA} MVA at HV, X/R=${utilXR}`;
+    txDetail=`${txKVA} kVA, ${txZpct}%Z${txTap?', Tap '+(txTap>0?'+':'')+txTap+'%':''}`;
+
+    // Utility POC node
+    res.push({name:'Utility Supply (equiv. at LV)',type:'source',color:'#7d8590',cumR:uR,cumX:uX,cumZ:Zs_mag,
+      Isc:Vph/(Zs_mag/1000),xr:utilXR,detail:srcDetail,
+      peak:null,Zs:null,Ief:null,prot:null,vd:0,cvd:0,vdp:0});
+    // Tx secondary node
+    const Zt=Math.sqrt(cR*cR+cX*cX),It=Vph/(Zt/1000),xrt=cX/cR,kpt=safeKp(xrt);
+    res.push({name:'Transformer Secondary',type:'transformer',color:'#a78bfa',cumR:cR,cumX:cX,cumZ:Zt,
+      Isc:It+motorKA*1000,xr:xrt,detail:txDetail,
+      peak:(It+motorKA*1000)*Math.sqrt(2)*kpt,Zs:null,Ief:null,prot:null,vd:0,cvd:0,vdp:0});
+  }
+
+  // Earth fault loop starts with same cumulative source impedance
+  let eR=cR,eX=cX,cVd=0;
+  // Cable levels
+  levels.forEach((lv,i)=>{
+    const Rpm=getCableR(lv.material,lv.csa,cTemp),Xpm=getCableX(lv.material,lv.csa,cType);
+    const pR=Rpm*lv.length/lv.parallel,pX=Xpm*lv.length/lv.parallel;
+    const erpm=getCableR(lv.earthMat,lv.earthCsa,cTemp),expm=getCableX(lv.earthMat,lv.earthCsa,cType);
+    const eRc=erpm*lv.length,eXc=expm*lv.length;
+    const pf=sp?2:1,bR=lv.busbarZ||0;
+    cR+=pR*pf+bR;cX+=pX*pf;
+    const Z=Math.sqrt(cR*cR+cX*cX),Ip=Vph/(Z/1000),Isc=Ip+motorKA*1000;
+    const xr=cR>0?cX/cR:0,kp=safeKp(xr);
+    eR+=pR+eRc+bR;eX+=pX+eXc;
+    const Zs=Math.sqrt(eR*eR+eX*eX),Ief=Vph/(Zs/1000);
+    const pr=checkProt(lv,Zs,Uo,protStd);
+    const vd=calcVdrop(lv.loadA,lv.length,lv.parallel,Rpm,Xpm,sp);
+    cVd+=vd;const vdp=Vll>0?(cVd/Vll)*100:0;
+    res.push({name:lv.name,type:'cable',color:levelColors[i%levelColors.length],
+      cumR:cR,cumX:cX,cumZ:Z,Isc,xr,peak:Isc*Math.sqrt(2)*kp,
+      detail:`${lv.parallel>1?lv.parallel+'x ':''}${lv.csa}mm\u00b2 ${lv.material==='cu'?'Cu':'Al'}, ${lv.length}m`,
+      cableR:pR*pf+bR,cableX:pX*pf,Zs,Ief,
+      earthDetail:`${lv.earthCsa}mm\u00b2 ${lv.earthMat==='cu'?'Cu':'Al'}`,
+      prot:pr,vd,cvd:cVd,vdp});
+  });
+  renderResults(res,Vll,sp,Vph,cF,cTemp,cType,motorKA,0);
+  window._d={res,Vll,sp,Vph,Uo,sourceMode,srcDetail,txDetail,cF,cTemp,cType,motorKA,protStd};
+  document.getElementById('printBtn').disabled=false;
+}
+
+// ============================================================
+// FORMATTING HELPERS
+// ============================================================
+const fmt=v=>v>=10000?(v/1000).toFixed(1)+' kA':v>=1000?(v/1000).toFixed(2)+' kA':v.toFixed(0)+' A';
+const fmtZ=v=>v<1?v.toFixed(3):v<100?v.toFixed(2):v.toFixed(1);
+const sevC=i=>i>30000?'severity-high':i>10000?'severity-med':'severity-low';
+const sevP=i=>i>30000?'pr-fail':i>10000?'pr-warn':'pr-pass';
+
+// ============================================================
+// RENDER RESULTS
+// ============================================================
+function renderResults(res,Vll,sp,Vph,cF,cTemp,cType,motorKA){
+  const stdKey=document.getElementById('protStandard').value;
+  const std=protStandards[stdKey];
+  document.getElementById('placeholder').style.display='none';
+  const a=document.getElementById('resultsArea');a.style.display='block';
+  let h='<div class="cascade">';
+  res.forEach((r,i)=>{
+    if(i>0)h+=`<div class="cascade-connector"><div class="cascade-connector-arrow">&darr;</div></div>`;
+    const bd=r.type==='source'?'Source':r.type==='transformer'?'Transformer':'Cable';
+    const bg=r.type==='source'?'var(--bg3)':r.type==='transformer'?'var(--amber-dim)':`${r.color}20`;
+    const bc=r.type==='source'?'var(--text-muted)':r.type==='transformer'?'var(--amber)':r.color;
+    let pb='';
+    if(r.prot)pb=r.prot.pass
+      ?`<span class="node-badge" style="background:var(--success-dim);color:var(--success);border:1px solid rgba(62,207,142,0.3);margin-left:auto;">PASS</span>`
+      :`<span class="node-badge" style="background:var(--danger-dim);color:var(--danger);border:1px solid rgba(240,96,96,0.3);margin-left:auto;">FAIL</span>`;
+    h+=`<div class="cascade-node"><div class="node-top">
+      <span class="node-badge" style="background:${bg};color:${bc};border:1px solid ${bc}30;">${bd}</span>
+      <span class="node-name">${r.name}</span><span class="node-z-label">${r.detail}</span>${pb}</div>
+      <div class="node-metrics">
+        <div class="metric ${sevC(r.Isc)}"><div class="metric-label">Isc (sym.)</div><div class="metric-value">${fmt(r.Isc)}</div><div class="metric-sub">${sp?'1-ph':'3-ph'}${motorKA>0&&r.type!=='source'?' +motor':''}</div></div>
+        ${r.peak?`<div class="metric"><div class="metric-label">Ipeak</div><div class="metric-value">${fmt(r.peak)}</div></div>`:''}
+        <div class="metric"><div class="metric-label">Z cumulative</div><div class="metric-value">${fmtZ(r.cumZ)} <span class="metric-unit">m&Omega;</span></div><div class="metric-sub">R=${fmtZ(r.cumR)}, X=${fmtZ(r.cumX)}</div></div>
+        <div class="metric"><div class="metric-label">X/R</div><div class="metric-value">${r.xr.toFixed(2)}</div></div>
+        ${r.cableR!==undefined?`<div class="metric"><div class="metric-label">Segment Z</div><div class="metric-value">${fmtZ(Math.sqrt(r.cableR*r.cableR+r.cableX*r.cableX))} <span class="metric-unit">m&Omega;</span></div></div>`:''}
+        ${r.Zs!==null?`
+        <div class="metric" style="border-left-color:var(--info)"><div class="metric-label">Zs Earth Loop</div><div class="metric-value">${fmtZ(r.Zs)} <span class="metric-unit">m&Omega;</span></div><div class="metric-sub">CPC: ${r.earthDetail||''}</div></div>
+        <div class="metric" style="border-left-color:var(--info)"><div class="metric-label">Ief</div><div class="metric-value">${fmt(r.Ief)}</div></div>`:''}
+        ${r.prot?`<div class="metric" style="border-left-color:${r.prot.pass?'var(--success)':'var(--danger)'}">
+          <div class="metric-label">${r.prot.stdName} Check</div>
+          <div class="metric-value" style="color:${r.prot.pass?'var(--success)':'var(--danger)'}">${r.prot.noFuseData?'N/A (no 0.4s data)':r.prot.pass?'PASS':'FAIL'}</div>
+          <div class="metric-sub">${r.prot.deviceDesc}, ${r.prot.Ia?'Ia='+r.prot.Ia.toFixed(0)+'A, ':''}${r.prot.ZsMax?'Zs max='+fmtZ(r.prot.ZsMax)+', ':''}${r.prot.discTime}s</div>
+          ${r.prot.rcdBackup?`<div class="metric-sub" style="color:${r.prot.rcdBackup.rcdPass?'var(--success)':'var(--warn)'}">RCD ${r.prot.rcdBackup.rcdMA}mA backup: ${r.prot.rcdBackup.rcdPass?'OK':'Zs exceeds RCD limit'}</div>`:''}</div>`:''}
+        ${r.vd>0?`<div class="metric" style="border-left-color:${r.vdp>5?'var(--danger)':r.vdp>3?'var(--warn)':'var(--success)'}">
+          <div class="metric-label">Voltage Drop</div>
+          <div class="metric-value" style="color:${r.vdp>5?'var(--danger)':r.vdp>3?'var(--warn)':'var(--text-primary)'}">${r.vd.toFixed(1)} V</div>
+          <div class="metric-sub">Cumulative: ${r.cvd.toFixed(1)} V (${r.vdp.toFixed(1)}%)${r.vdp>5?' EXCEEDS 5%':''}</div></div>`:''}
+      </div></div>`;
+  });
+  h+='</div>';
+  // Summary table
+  let t=`<table class="summary-table"><thead><tr><th>Location</th><th>Isc</th><th>Ipeak</th><th>Z</th><th>X/R</th><th>Zs</th><th>Ief</th><th>EFLI</th><th>Vdrop</th></tr></thead><tbody>`;
+  res.forEach(r=>{const p=r.prot;
+    t+=`<tr><td class="td-name">${r.name}</td>
+      <td style="color:${r.Isc>30000?'var(--danger)':r.Isc>10000?'var(--warn)':'var(--success)'}">${fmt(r.Isc)}</td>
+      <td>${r.peak?fmt(r.peak):'-'}</td><td>${fmtZ(r.cumZ)}</td><td>${r.xr.toFixed(2)}</td>
+      <td>${r.Zs!==null?fmtZ(r.Zs):'-'}</td><td>${r.Ief?fmt(r.Ief):'-'}</td>
+      <td style="color:${p?(p.pass?'var(--success)':'var(--danger)'):'var(--text-muted)'};font-weight:600">${p?(p.pass?'PASS':'FAIL'):'-'}</td>
+      <td style="color:${r.vdp>5?'var(--danger)':r.vdp>3?'var(--warn)':'var(--text-secondary)'}">${r.vdp>0?r.vdp.toFixed(1)+'%':'-'}</td></tr>`;
+  });
+  t+='</tbody></table>';
+  const n=`<div class="notes-section"><h4>Calculation Notes</h4>
+    <p>Impedance summation per IEC 60909. Phase voltage (c=${cF}, tap): ${Vph.toFixed(1)} V. Cable R at ${cTemp} deg C. ${cType==='multi'?'Multi-core':'Single-core'} X. Data per AS/NZS 3008.</p>
+    <p>Protection: ${std.name}. ${std.note}. MCB Ia: B=${std.mcbIa.B}x, C=${std.mcbIa.C}x, D=${std.mcbIa.D}x. HRC fuse Ia per BS 88-2/3 tables. MCCB Ia from generic mag. trip multiplier. Disconnection: ${std.discSocket}s (sockets), ${std.discFixed}s (fixed/submains).</p>
+    <p>Voltage drop: pf=0.85. AS/NZS 3000 limit: 5% final subcircuits.${sp?' Single-phase: cable Z doubled (A+N).':''}</p>
+    ${motorKA>0?`<p>Motor contribution: ${motorKA} kA added.</p>`:''}
+    <p>Peak: kp = 1.02 + 0.98*e^(-3/(X/R)). Results indicative -- verify against applicable standard.</p>
+    <p style="color:var(--warn)">Cable sizing has NOT been verified by this tool. Current carrying capacity, short-circuit withstand (adiabatic), and earth conductor adequacy must be checked separately per AS/NZS 3008 or the relevant cable standard.</p></div>`;
+  a.innerHTML=`<div class="results-header"><h2>Fault Current Cascade</h2><div class="section-tag" style="margin-left:8px">${res.length} nodes</div></div>${h}${t}${n}`;
+}
+
+// ============================================================
+// PRINT TO PDF
+// ============================================================
+function printReport(){
+  const d=window._d;if(!d)return;
+  const std=protStandards[d.protStd]||protStandards['asnzs3000'];
+
+  // Date: use user-entered date if available, otherwise today (date only, no time)
+  const userDate=document.getElementById('projDate').value;
+  let dateStr='';
+  if(userDate){
+    const dp=new Date(userDate+'T00:00:00');
+    dateStr=dp.toLocaleDateString('en-AU',{day:'2-digit',month:'long',year:'numeric'});
+  } else {
+    dateStr=new Date().toLocaleDateString('en-AU',{day:'2-digit',month:'long',year:'numeric'});
+  }
+
+  // Project info (skip empty fields)
+  const pn=document.getElementById('projName').value.trim();
+  const pc=document.getElementById('projClient').value.trim();
+  const pa=document.getElementById('projAddress').value.trim();
+  const pb=document.getElementById('projAuthor').value.trim();
+  const pr=document.getElementById('projRef').value.trim();
+  const pv=document.getElementById('projApproved').value.trim();
+
+  // Project table always shows (date is always present)
+  let projHTML='<table class="pr-params" style="margin-bottom:14px;page-break-inside:avoid;">';
+  if(pn)projHTML+=`<tr><td>Project</td><td>${pn}</td></tr>`;
+  if(pc)projHTML+=`<tr><td>Client / Owner</td><td>${pc}</td></tr>`;
+  if(pa)projHTML+=`<tr><td>Site Address</td><td>${pa}</td></tr>`;
+  if(pr)projHTML+=`<tr><td>Reference</td><td>${pr}</td></tr>`;
+  if(pb)projHTML+=`<tr><td>Prepared By</td><td>${pb}</td></tr>`;
+  if(pv)projHTML+=`<tr><td>Approved By</td><td>${pv}</td></tr>`;
+  projHTML+=`<tr><td>Date</td><td>${dateStr}</td></tr>`;
+  projHTML+='</table>';
+  let sn=1; // section number counter
+  let inp=`<div class="pr-section-title">${sn++}. Input Parameters</div>
+    <table class="pr-params">
+      <tr><td>LV Secondary Voltage</td><td>${d.Vll} V (${d.sp?'1-ph':'3-ph'})</td></tr>
+      <tr><td>Phase Voltage (c, tap)</td><td>${d.Vph.toFixed(1)} V</td></tr>
+      <tr><td>Source</td><td>${d.srcDetail}</td></tr>
+      <tr><td>Transformer</td><td>${d.txDetail}</td></tr>
+      <tr><td>Options</td><td>c=${d.cF}, ${d.cTemp}&deg;C, ${d.cType==='multi'?'Multi':'Single'}-core${d.motorKA>0?', Motor '+d.motorKA+'kA':''}</td></tr>
+      <tr><td>Protection Standard</td><td>${std.name}</td></tr>
+    </table>
+    <div style="font-size:8pt;font-weight:600;color:#2bb5a0;margin:8px 0 4px 0;">${sn-1}.1 Distribution Levels</div>
+    <table class="pr-table"><tr><th>Level</th><th>Active</th><th>Earth</th><th>Length</th><th>MCB</th><th>Type</th><th>Load</th></tr>
+    ${levels.map(l=>`<tr><td>${l.name}</td><td class="pr-val">${l.csa}mm&sup2; ${l.material==='cu'?'Cu':'Al'}</td>
+      <td class="pr-val">${l.earthCsa}mm&sup2; ${l.earthMat==='cu'?'Cu':'Al'}</td>
+      <td class="pr-val">${l.length}m${l.parallel>1?' x'+l.parallel:''}</td>
+      <td class="pr-val">${l.deviceType==='mcb'?l.deviceRating+'A MCB '+l.mcbCurve:l.deviceType==='fuse'?l.deviceRating+'A '+(l.fuseType==='bs88_3'?'BS88-3':'BS88-2'):l.deviceType==='mccb'?l.deviceRating+'A MCCB '+l.mccbMult+'x':'-'}</td>
+      <td>${l.circuitType}</td><td class="pr-val">${l.loadA?l.loadA+'A':'-'}</td></tr>`).join('')}
+    </table>`;
+  let sum=`<div class="pr-section-title">${sn++}. Results Summary</div>
+    <table class="pr-table"><tr><th>Location</th><th>Isc</th><th>Ipeak</th><th>Z</th><th>Zs</th><th>Ief</th><th>Zs max</th><th>EFLI</th><th>Vdrop</th></tr>
+    ${d.res.map(r=>`<tr><td>${r.name}</td>
+      <td class="pr-val ${sevP(r.Isc)}">${fmt(r.Isc)}</td>
+      <td class="pr-val">${r.peak?fmt(r.peak):'-'}</td>
+      <td class="pr-val">${fmtZ(r.cumZ)}</td>
+      <td class="pr-val">${r.Zs!==null?fmtZ(r.Zs):'-'}</td>
+      <td class="pr-val">${r.Ief?fmt(r.Ief):'-'}</td>
+      <td class="pr-val">${r.prot?fmtZ(r.prot.ZsMax):'-'}</td>
+      <td class="${r.prot?(r.prot.pass?'pr-pass':'pr-fail'):''}">${r.prot?(r.prot.pass?'PASS':'FAIL'):'-'}</td>
+      <td class="pr-val">${r.vdp>0?r.vdp.toFixed(1)+'%':'-'}</td></tr>`).join('')}</table>`;
+  // Protection detail
+  const prs=d.res.filter(r=>r.prot);
+  let prt='';
+  if(prs.length){
+    prt=`<div class="pr-section-title">${sn++}. Protection Disconnection (${std.name})</div>
+    <table class="pr-table"><tr><th>Level</th><th>Device</th><th>Ia</th><th>Disc. time</th><th>Zs</th><th>Zs max</th><th>Result</th><th>RCD</th></tr>
+    ${prs.map(r=>{const p=r.prot;return`<tr><td>${r.name}</td>
+      <td class="pr-val">${p.deviceDesc}</td>
+      <td class="pr-val">${p.Ia?p.Ia.toFixed(0)+' A':'-'}</td>
+      <td class="pr-val">${p.discTime}s</td>
+      <td class="pr-val">${p.Zs?fmtZ(p.Zs)+' m&Omega;':'-'}</td>
+      <td class="pr-val">${p.ZsMax?fmtZ(p.ZsMax)+' m&Omega;':'-'}</td>
+      <td class="${p.noFuseData?'':(p.pass?'pr-pass':'pr-fail')}" style="font-weight:700">${p.noFuseData?'N/A':p.pass?'PASS':'FAIL'}</td>
+      <td class="pr-val">${p.rcdBackup?p.rcdBackup.rcdMA+'mA '+(p.rcdBackup.rcdPass?'OK':'FAIL'):'-'}</td></tr>`}).join('')}</table>`;
+  }
+  const nt=`<div class="pr-notes"><h4>${sn++}. Notes</h4>
+    <p>IEC 60909. c=${d.cF}. R at ${d.cTemp}&deg;C. ${d.cType==='multi'?'Multi':'Single'}-core X. Protection per ${std.name}.</p>
+    <p>${std.note}. MCB Ia: B=${std.mcbIa.B}x, C=${std.mcbIa.C}x, D=${std.mcbIa.D}x.${std.Cmin<1?' Cmin='+std.Cmin+'.':''} HRC fuse Ia from BS 88-2/3 tables. MCCB Ia from generic magnetic trip multiplier.</p>
+    <p>Vdrop pf=0.85. Cable sizing has NOT been verified -- active CCC, neutral, and earth adequacy must be checked separately per AS/NZS 3008.</p></div>`;
+  const disc=`<div class="pr-disclaimer"><strong>${sn++}. Disclaimer:</strong> Indicative only. Verify against AS/NZS 3000, IEC 60909 or relevant standard. No liability accepted.</div>`;
+  document.getElementById('printReport').innerHTML=`
+    <div class="pr-header"><div class="pr-title">Prospective Short-Circuit Current Report</div>
+      <div class="pr-subtitle">${std.name} / IEC 60909 - Cascading Impedance</div></div>
+    ${projHTML}${inp}${sum}${prt}${nt}${disc}`;
+  setTimeout(()=>window.print(),100);
+}
+init();
+</script>
+</body>
+</html>
